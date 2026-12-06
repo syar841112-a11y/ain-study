@@ -215,6 +215,18 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 
 /* Dictionary */
 .dict-box { display: flex; gap: 8px; }
+.dict-result { gap: 12px; scroll-margin-top: 72px; }
+.dict-tabs button { padding: 7px 12px; }
+.dict-frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.dict-frame iframe { display: block; width: 100%; height: min(72vh, 760px); min-height: 460px; border: 0; }
+.dict-foot { gap: 6px; flex-wrap: wrap; }
+.ee { display: grid; gap: 14px; }
+.ee-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ee-head b { font-size: 24px; font-family: var(--f-read); }
+.ee-ph { color: var(--muted); font-family: var(--f-read); }
+.ee-pos ol { margin: 6px 0 4px; padding-left: 22px; display: grid; gap: 6px; font-family: var(--f-read); font-size: 16px; line-height: 1.55; }
+.ee-ex { color: var(--muted); font-style: italic; font-size: 14.5px; }
+.ee-src { font-size: 12px; }
 .dict-box input { min-height: 52px; font-size: 18px; flex: 1; min-width: 0; }
 .word { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 4px; }
 .word b { font-size: 16px; }
@@ -1814,34 +1826,94 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
 
   /* ================= DICTIONARY ================= */
   const DICTS = [
-    { name: '네이버 영어사전', desc: '옥스퍼드·콜린스 등 여러 사전, 한영 예문', url: q => 'https://en.dict.naver.com/#/search?query=' + q, main: true },
-    { name: '다음 어학사전', desc: '한영·영한 뜻과 예문', url: q => 'https://dic.daum.net/search.do?dic=eng&q=' + q },
-    { name: 'Cambridge 영한', desc: '케임브리지 영어-한국어', url: q => 'https://dictionary.cambridge.org/search/english-korean/direct/?q=' + q },
-    { name: 'YouGlish', desc: '실제 영상 속 발음 듣기', url: q => 'https://youglish.com/pronounce/' + q + '/english' }
+    { name: '다음 어학사전', url: q => 'https://dic.daum.net/search.do?dic=eng&q=' + q },
+    { name: 'Cambridge 영한', url: q => 'https://dictionary.cambridge.org/search/english-korean/direct/?q=' + q },
+    { name: 'YouGlish 발음', url: q => 'https://youglish.com/pronounce/' + q + '/english' }
   ];
-  VIEWS.dict = () => {
-    const input = h('input', { type: 'search', id: 'dict-q', placeholder: '영어 단어나 숙어, 한국어도 가능', autocomplete: 'off', value: store.get('ain-dict-q', ''), oninput: (e) => { store.set('ain-dict-q', e.target.value); refreshLinks(); } });
-    const links = DICTS.map(d => h('a', { class: 'btn' + (d.main ? ' primary lg' : ''), target: '_blank', rel: 'noopener', href: d.url('') }, d.main ? icon('i-search') : null, d.name));
-    function refreshLinks() { const q = encodeURIComponent(input.value.trim()); links.forEach((a, i) => a.href = DICTS[i].url(q)); }
-    refreshLinks();
-    const form = h('form', { class: 'dict-box', onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) links[0].click(); } }, input, links[0]);
+  const naverUrl = (q) => /[가-힣]/.test(q) && !/[a-z]/i.test(q) ? 'https://en.dict.naver.com/#/search?range=all&query=' + encodeURIComponent(q) : 'https://en.dict.naver.com/#/search?query=' + encodeURIComponent(q);
+  /* 사전 화면은 한 번 만들어 계속 씀 — 다시 그릴 때마다 결과 창(iframe)이 새로 고침되지 않게 */
+  const DQ = { root: null, q: '', src: store.get('ain-dict-src', 'naver'), ee: {}, wordsPanel: null, resultBox: null, input: null };
+  async function eeLookup(q) {
+    const key = q.toLowerCase();
+    if (DQ.ee[key]) return DQ.ee[key];
+    try {
+      const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(key));
+      DQ.ee[key] = r.ok ? { ok: true, data: await r.json() } : { ok: false, status: r.status };
+    } catch (e) { DQ.ee[key] = { ok: false, status: 0 }; }
+    return DQ.ee[key];
+  }
+  function eeView(q) {
+    const box = h('div', { class: 'ee' }, h('p', { class: 'meta' }, '영영사전에서 찾는 중…'));
+    if (/[가-힣]/.test(q)) { box.replaceChildren(empty('영영 풀이는 영어 단어만 찾을 수 있어요', '한국어는 네이버 영한사전 칸에서 찾아보세요.', null, '🔤')); return box; }
+    eeLookup(q).then(res => {
+      if (!res.ok) { box.replaceChildren(empty(res.status === 404 ? '영영사전에 없는 말이에요' : '영영사전을 불러오지 못했어요', res.status === 404 ? '숙어나 변형된 형태는 네이버 영한사전 칸에서 찾아보세요.' : '인터넷 연결을 확인하고 다시 찾아보세요.', null, '🔎')); return; }
+      const entries = res.data || [];
+      const ph = entries.flatMap(e => e.phonetics || []);
+      const text = (entries.find(e => e.phonetic) || {}).phonetic || (ph.find(p => p.text) || {}).text || '';
+      const audio = (ph.find(p => p.audio && /-us\.mp3$/.test(p.audio)) || ph.find(p => p.audio) || {}).audio;
+      const play = () => { if (audio) { new Audio(audio).play().catch(() => utter(q, 'en-US', 0.9)); } else utter(q, 'en-US', 0.9); };
+      const groups = {};
+      entries.forEach(e => (e.meanings || []).forEach(m => { (groups[m.partOfSpeech] = groups[m.partOfSpeech] || { defs: [], syn: new Set() }); m.definitions.forEach(d => groups[m.partOfSpeech].defs.push(d)); (m.synonyms || []).forEach(x => groups[m.partOfSpeech].syn.add(x)); }));
+      box.replaceChildren(
+        h('div', { class: 'ee-head' }, h('b', { lang: 'en' }, entries[0] ? entries[0].word : q), text ? h('span', { class: 'ee-ph' }, text) : null, h('button', { class: 'btn sm', type: 'button', onclick: play }, icon('i-speak'), '발음 듣기')),
+        ...Object.keys(groups).map(pos => h('div', { class: 'ee-pos' }, h('span', { class: 'tag' }, pos),
+          h('ol', null, groups[pos].defs.slice(0, 4).map(d => h('li', { lang: 'en' }, d.definition, d.example ? h('div', { class: 'ee-ex' }, '“' + d.example + '”') : null))),
+          groups[pos].syn.size ? h('div', { class: 'meta', lang: 'en' }, '비슷한 말: ' + [...groups[pos].syn].slice(0, 6).join(', ')) : null)),
+        h('p', { class: 'meta ee-src' }, '출처: Free Dictionary API (Wiktionary 기반, CC BY-SA)'));
+    });
+    return box;
+  }
+  function dictShow() {
+    const q = DQ.q, box = DQ.resultBox;
+    if (!box) return;
+    if (!q) { box.replaceChildren(); box.hidden = true; return; }
+    box.hidden = false;
+    const tabs = h('div', { class: 'seg dict-tabs' }, [['naver', '네이버 영한사전'], ['ee', '영영 풀이']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(DQ.src === k), onclick: () => { DQ.src = k; store.set('ain-dict-src', k); dictShow(); } }, l)));
+    const body = DQ.src === 'ee' ? eeView(q)
+      : h('div', { class: 'dict-frame' }, h('iframe', { src: naverUrl(q), title: `네이버 영어사전: ${q}`, loading: 'eager', referrerpolicy: 'no-referrer-when-downgrade' }));
+    const foot = h('div', { class: 'row dict-foot' },
+      h('a', { class: 'btn sm ghost', href: naverUrl(q), target: '_blank', rel: 'noopener' }, icon('i-ext'), '네이버 사전 새 창으로'),
+      h('span', { class: 'spacer' }), h('span', { class: 'meta' }, '다른 사전:'),
+      DICTS.map(d => h('a', { class: 'btn sm', href: d.url(encodeURIComponent(q)), target: '_blank', rel: 'noopener' }, d.name)));
+    box.replaceChildren(h('div', { class: 'row', style: 'align-items:center' }, h('h2', { style: 'margin:0' }, '‘', h('span', { lang: 'en' }, q), '’ 찾은 결과'), h('span', { class: 'spacer' }), tabs), body, foot);
+  }
+  function dictSearch(q) {
+    q = String(q || '').trim(); if (!q) { toast('찾을 단어를 입력하세요'); return; }
+    DQ.q = q; if (DQ.input) DQ.input.value = q; store.set('ain-dict-q', q); dictShow();
+    if (DQ.resultBox) DQ.resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function dictWords() {
+    const panel = DQ.wordsPanel; if (!panel) return;
     const memo = h('input', { type: 'text', id: 'w-memo', placeholder: '뜻이나 메모 (선택)' });
     const saveWord = async () => {
-      const w = input.value.trim(); if (!w) { toast('먼저 단어를 입력하세요'); return; }
+      const w = (DQ.input.value || '').trim(); if (!w) { toast('먼저 단어를 입력하세요'); return; }
       try { await S.db.collection('words').add({ word: w, memo: memo.value.trim(), createdAt: Date.now() }); memo.value = ''; toast(`"${w}" 단어장에 저장했어요`); } catch (e) { toast('저장하지 못했어요'); }
     };
     const words = S.words.slice().sort((a, b) => b.createdAt - a.createdAt);
-    return h('div', { class: 'page' },
-      pageHead('도구', '영어사전', '단어를 입력하고 찾기를 누르면 네이버 영어사전 결과가 새 창으로 열려요. 모르는 단어는 단어장에 모아 두세요.'),
-      h('section', { class: 'panel' }, form, h('div', { class: 'row' }, h('span', { class: 'meta' }, '다른 사전:'), links.slice(1))),
-      h('section', { class: 'panel' },
-        h('div', { class: 'panel-head' }, h('h2', null, '나의 단어장'), h('span', { class: 'meta' }, `${words.length}개`)),
-        S.db ? h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:180px' }, memo), h('button', { class: 'btn dark', type: 'button', onclick: saveWord }, icon('i-plus'), '위 단어 저장')) : null,
-        needDb() || (words.length ? h('div', { class: 'list' }, words.map(w => h('div', { class: 'word' },
-          h('div', { style: 'min-width:0' }, h('b', null, w.word), h('small', null, [w.memo, fmtDate(w.createdAt)].filter(Boolean).join(' · '))),
-          h('div', { class: 'row', style: 'gap:4px' }, h('a', { class: 'btn sm', href: DICTS[0].url(encodeURIComponent(w.word)), target: '_blank', rel: 'noopener' }, '다시 찾기'),
-            h('button', { class: 'btn sm ghost', type: 'button', onclick: () => S.db.collection('words').doc(w.id).delete().catch(() => toast('지우지 못했어요')) }, '지우기')))))
-          : empty('아직 저장한 단어가 없어요', '단어를 찾은 뒤 "위 단어 저장"을 누르세요.'))));
+    panel.replaceChildren(
+      h('div', { class: 'panel-head' }, h('h2', null, '나의 단어장'), h('span', { class: 'meta' }, `${words.length}개`)),
+      S.db ? h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:180px' }, memo), h('button', { class: 'btn dark', type: 'button', onclick: saveWord }, icon('i-plus'), '찾은 단어 저장')) : null,
+      needDb() || (words.length ? h('div', { class: 'list' }, words.map(w => h('div', { class: 'word' },
+        h('div', { style: 'min-width:0' }, h('b', null, w.word), h('small', null, [w.memo, fmtDate(w.createdAt)].filter(Boolean).join(' · '))),
+        h('div', { class: 'row', style: 'gap:4px' }, h('button', { class: 'btn sm', type: 'button', onclick: () => dictSearch(w.word) }, '다시 찾기'),
+          h('button', { class: 'btn sm ghost', type: 'button', onclick: () => S.db.collection('words').doc(w.id).delete().catch(() => toast('지우지 못했어요')) }, '지우기')))))
+        : empty('아직 저장한 단어가 없어요', '단어를 찾은 뒤 "찾은 단어 저장"을 누르세요.')));
+  }
+  let dictWordsSig = '';
+  VIEWS.dict = () => {
+    if (!DQ.root) {
+      DQ.input = h('input', { type: 'search', id: 'dict-q', placeholder: '영어 단어나 숙어, 한국어도 가능', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', value: store.get('ain-dict-q', '') });
+      const form = h('form', { class: 'dict-box', onsubmit: (e) => { e.preventDefault(); DQ.input.blur(); dictSearch(DQ.input.value); } }, DQ.input, h('button', { class: 'btn primary lg', type: 'submit' }, icon('i-search'), '찾기'));
+      DQ.resultBox = h('section', { class: 'panel dict-result', hidden: true });
+      DQ.wordsPanel = h('section', { class: 'panel' });
+      DQ.root = h('div', { class: 'page' },
+        pageHead('도구', '영어사전', '단어를 입력하고 찾기를 누르면 바로 아래에 네이버 영어사전 결과가 나와요. 영영 풀이와 발음도 볼 수 있어요.'),
+        h('section', { class: 'panel' }, form), DQ.resultBox, DQ.wordsPanel);
+      dictShow();
+    }
+    const sig = S.words.map(w => w.id + (w.memo || '')).join('|') + (S.db ? 1 : 0);
+    if (sig !== dictWordsSig || !DQ.wordsPanel.childNodes.length) { dictWordsSig = sig; dictWords(); }
+    return DQ.root;
   };
 
   /* ================= SHELF (양식창고 · 주간 큐레이션 북카페) ================= */
