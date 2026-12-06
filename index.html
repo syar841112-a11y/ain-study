@@ -725,6 +725,14 @@ input.wt-in { font-size: 18px; min-height: 48px; padding: 10px 12px; width: 100%
 
 .gt-gap { display: inline-block; width: 4.2em; border-bottom: 1.5px solid currentColor; margin: 0 4px; vertical-align: -2px; }
 /* 시험창고 탭 + 문법 시험 */
+.hall-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: var(--sunken); border-radius: 18px; padding: 5px; }
+.hall-tabs button { border: 0; background: none; border-radius: 14px; padding: 12px 8px; display: flex; gap: 8px; align-items: center; justify-content: center; font: inherit; font-size: 16px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.hall-tabs button small { font-family: var(--f-num); font-size: 11.5px; background: var(--surface); border-radius: 999px; padding: 0 8px; }
+.hall-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.hall-tabs button[aria-selected="true"] small { background: var(--accent); color: var(--accent-ink); }
+.home-test { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 8px 2px; font: inherit; color: var(--ink); cursor: pointer; border-bottom: 1px solid var(--line); }
+.home-test:last-child { border-bottom: 0; }
+.home-test b { font-weight: 600; font-size: 14.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tc-tab { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 12px 8px; display: flex; gap: 6px; align-items: center; justify-content: center; font: inherit; font-size: 15px; color: var(--muted); cursor: pointer; }
 .tc-tab small { font-family: var(--f-num); font-size: 11px; background: var(--sunken); border-radius: 999px; padding: 0 7px; }
@@ -791,7 +799,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
     <symbol id="i-dict" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></symbol>
     <symbol id="i-shelf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V8h3v12M10 20V5h3v15"/><path d="m15 8.5 2.8-.8 3.2 11.5-2.8.8z"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
-    <symbol id="i-test" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="m8.5 9 1.5 1.5L13 7.5"/><path d="M8.5 15h7"/></symbol>
+    <symbol id="i-kor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6.5c0 4.5-1.8 8-5.5 10.5"/><path d="M15.5 4v16"/><path d="M15.5 12H20"/></symbol><symbol id="i-eng" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 19 5-14 5 14"/><path d="M5.5 14h6"/><circle cx="18" cy="15.5" r="2.7"/><path d="M20.7 12.5V19"/></symbol><symbol id="i-math" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v6M4 7h6"/><path d="M14 7h6"/><path d="M14 15h6M14 18.5h6"/><path d="m4.5 14.5 5 5M9.5 14.5l-5 5"/></symbol><symbol id="i-test" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="m8.5 9 1.5 1.5L13 7.5"/><path d="M8.5 15h7"/></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
     <symbol id="i-steps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2"/></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
@@ -1164,19 +1172,25 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
   const MENUS = [
     { id: 'home', name: '오늘', icon: 'i-home', group: 0, emo: '☀️', b: 'var(--sun-soft)' },
     { id: 'minihome', name: '우리 집', icon: 'i-house', group: 0, emo: '🏡', b: 'var(--rose-soft)' },
-    { id: 'books', name: '교재창고', icon: 'i-books', group: 1, emo: '📚', b: 'var(--sky-soft)' },
-    { id: 'wordtest', name: '시험창고', icon: 'i-test', group: 1, emo: '📝', b: 'var(--accent-soft)' },
-    { id: 'homework', name: '용선생 한마디', icon: 'i-pen', group: 1, emo: '✏️', b: 'var(--rose-soft)' },
-    { id: 'cast', name: '아침방송', icon: 'i-radio', group: 1, emo: '📻', b: 'var(--sky-soft)' },
-    { id: 'news', name: '오늘의 시사', icon: 'i-news', group: 1, emo: '📰', b: 'var(--sun-soft)' },
-    { id: 'shelf', name: '양식창고', icon: 'i-shelf', group: 1, emo: '📖', b: 'var(--rose-soft)' },
-    { id: 'rest', name: '휴식창고', icon: 'i-music', group: 1, emo: '🎧', b: 'var(--accent-soft)' },
-    { id: 'steps', name: '아인이의 발자취', icon: 'i-steps', group: 1, emo: '👣', b: 'var(--sun-soft)' },
-    { id: 'dict', name: '영어사전', icon: 'i-dict', group: 1, emo: '🔤', b: 'var(--accent-soft)' },
-    { id: 'timer', name: '타이머', icon: 'i-timer', group: 1, emo: '⏳', b: 'var(--accent-soft)' }
+    { id: 'kor', name: '국어관', icon: 'i-kor', group: 1, emo: '📕', b: 'var(--rose-soft)' },
+    { id: 'eng', name: '영어관', icon: 'i-eng', group: 1, emo: '📘', b: 'var(--sky-soft)' },
+    { id: 'math', name: '수학관', icon: 'i-math', group: 1, emo: '📗', b: 'var(--accent-soft)' },
+    { id: 'homework', name: '용선생 한마디', icon: 'i-pen', group: 2, emo: '✏️', b: 'var(--rose-soft)' },
+    { id: 'shelf', name: '양식창고', icon: 'i-shelf', group: 2, emo: '📖', b: 'var(--rose-soft)' },
+    { id: 'steps', name: '아인이의 발자취', icon: 'i-steps', group: 2, emo: '👣', b: 'var(--sun-soft)' },
+    { id: 'dict', name: '영어사전', icon: 'i-dict', group: 2, emo: '🔤', b: 'var(--accent-soft)' },
+    { id: 'timer', name: '타이머', icon: 'i-timer', group: 2, emo: '⏳', b: 'var(--accent-soft)' }
   ];
-  const GROUPS = ['', '메뉴'];
-  const TAB_IDS = ['home', 'minihome', 'books', 'steps', 'timer'];
+  const GROUPS = ['', '공부관', '메뉴'];
+  const TAB_IDS = ['home', 'kor', 'eng', 'math', 'minihome'];
+  /* 공부관: 과목별로 교재창고·시험창고를 둔다. subject = 교재(materials)의 과목 id, 과목 이름으로도 찾음 */
+  const HALLS = {
+    kor: { subj: 'korean', sname: '국어', color: 'kor', tests: [] },
+    eng: { subj: 'english', sname: '영어', color: 'eng', tests: ['grammar', 'reading', 'listening', 'word'] },
+    math: { subj: 'math', sname: '수학', color: 'math', tests: [] }
+  };
+  const LEGACY_VIEWS = { books: ['eng', 'books'], wordtest: ['eng', 'tests'], cast: ['home'], news: ['home'], rest: ['home'] };
+  const hallTab = store.get('ain-hall-tab', {});
 
   /* ---------- state ---------- */
   const S = {
@@ -1199,7 +1213,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
           icon(m.icon), m.name, m.id === 'homework' && openHw ? h('span', { class: 'badge' }, openHw) : null))));
     });
     const tab = $('#nav-tab'); tab.replaceChildren();
-    TAB_IDS.forEach(id => { const m = MENUS.find(x => x.id === id); tab.append(h('button', { type: 'button', 'aria-current': S.view === id ? 'page' : null, onclick: () => go(id) }, icon(m.icon), id === 'steps' ? '발자취' : m.name)); });
+    TAB_IDS.forEach(id => { const m = MENUS.find(x => x.id === id); tab.append(h('button', { type: 'button', 'aria-current': S.view === id ? 'page' : null, onclick: () => go(id) }, icon(m.icon), m.name)); });
     tab.append(h('button', { type: 'button', 'aria-current': TAB_IDS.includes(S.view) ? null : 'page', onclick: openMenuSheet }, icon('i-grid'), '전체'));
     $('#top-title').textContent = (MENUS.find(m => m.id === S.view) || MENUS[0]).name === '오늘' ? '아인이 공부방' : MENUS.find(m => m.id === S.view).name;
   }
@@ -1209,7 +1223,9 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
         h('div', { class: 'menu-grid' }, MENUS.map(m => h('button', { type: 'button', onclick: () => { scrim.remove(); go(m.id); } }, icon(m.icon), m.name)))));
     document.body.append(scrim);
   }
-  function go(id) {
+  function go(id, sub) {
+    if (LEGACY_VIEWS[id]) { [id, sub = sub] = LEGACY_VIEWS[id]; }
+    if (HALLS[id] && sub) { hallTab[id] = sub; store.set('ain-hall-tab', hallTab); }
     if (!MENUS.some(m => m.id === id)) id = 'home';
     S.view = id; store.set('ain-view', id); render(); window.scrollTo({ top: 0 });
   }
@@ -1253,10 +1269,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
     const openHw = S.homework.filter(x => !x.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1);
     const week = weekRange();
     const td = today();
-    const casts = latestBy(S.broadcasts.filter(b => (b.date || '') <= td)).slice(0, 3);
-    const upDays = [...new Set(S.broadcasts.filter(b => (b.date || '') > td).map(b => b.date))].sort().slice(0, 2);
-    const upcoming = upDays.map(d => { const items = S.broadcasts.filter(b => b.date === d).sort((a, b) => (a.order || 0) - (b.order || 0)); return h('div', null, h('div', { class: 'cast-sub' }, '🔜 미리 듣기 · ' + parseYmd(d).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }) + (items[0] && items[0].category ? ' · ' + items[0].category : '')), h('div', { class: 'list' }, items.map(castRow))); });
-    const arts = latestBy(S.articles).slice(0, 3);
+
     return h('div', { class: 'page' },
       homeScene(now, greet, openHw.length),
       homeRoomCard(),
@@ -1269,12 +1282,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
         h('section', { class: 'panel note' },
           h('div', { class: 'panel-head' }, h('h2', null, '✏️ 용선생 한마디'), h('button', { class: 'btn sm ghost', type: 'button', onclick: () => go('homework') }, '전체 보기')),
           openHw.length ? h('div', { class: 'list' }, openHw.slice(0, 4).map(hwRow)) : empty('남은 숙제가 없어요', '아빠가 숙제를 내면 여기에 나와요.')),
-        h('section', { class: 'panel' },
-          h('div', { class: 'panel-head' }, h('h2', null, '📻 오늘의 아침방송'), h('button', { class: 'btn sm ghost', type: 'button', onclick: () => go('cast') }, '전체 보기')),
-          casts.length ? h('div', { class: 'list' }, casts.map(castRow)) : empty('아직 오늘 방송이 없어요', '매일 아침 6시 전에 새 방송이 올라와요.'), upcoming)),
-      h('section', { class: 'panel' },
-        h('div', { class: 'panel-head' }, h('h2', null, '📰 오늘의 시사'), h('button', { class: 'btn sm ghost', type: 'button', onclick: () => go('news') }, '전체 보기')),
-        arts.length ? h('div', { class: 'articles' }, arts.slice(0, 2).map(articleCard)) : empty('오늘의 글을 준비 중이에요', '매일 아침 사회·경제·문화·스포츠 분야의 읽을거리가 올라와요.')),
+        homeTestsPanel()),
       h('section', { class: 'stack' }, h('h2', null, '바로가기'),
         h('div', { class: 'quick' }, QUICK_MENUS().map(m => h('button', { type: 'button', onclick: () => go(m.id) }, h('span', { class: 'emo', 'aria-hidden': 'true' }, m.emo), h('b', null, m.name), h('small', null, QUICK_DESC[m.id]))))));
   };
@@ -1321,14 +1329,78 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
     return wrap;
   }
   /* 바로가기: 정해 둔 순서 + 새로 생긴 메뉴는 빠짐없이 자동으로 덧붙임 */
-  const QUICK_ORDER = ['books', 'wordtest', 'homework', 'cast', 'news', 'shelf', 'rest', 'steps', 'dict', 'timer', 'minihome'];
+  const QUICK_ORDER = ['kor', 'eng', 'math', 'homework', 'shelf', 'steps', 'dict', 'timer', 'minihome'];
   const QUICK_MENUS = () => [...QUICK_ORDER.map(id => MENUS.find(x => x.id === id)).filter(Boolean), ...MENUS.filter(m => m.id !== 'home' && !QUICK_ORDER.includes(m.id))];
-  const QUICK_DESC = { wordtest: '문법·독해·듣기·단어 시험', books: '과목별 정식 교재', homework: '아빠가 낸 숙제', steps: '공부 달력과 통계', timer: '공부 시간 재기', cast: '매일 EBS 수학 강의', news: '비문학 읽을거리', dict: '단어·숙어 찾기', shelf: '이번 주 추천 책장', minihome: '가족 미니홈피', rest: '쉬는 시간 음악' };
+  const QUICK_DESC = { kor: '국어 교재·시험', eng: '영어 교재·시험', math: '수학 교재·시험', homework: '아빠가 낸 숙제', steps: '공부 달력과 통계', timer: '공부 시간 재기', cast: '매일 EBS 수학 강의', news: '비문학 읽을거리', dict: '단어·숙어 찾기', shelf: '이번 주 추천 책장', minihome: '가족 미니홈피', rest: '쉬는 시간 음악' };
   const fmtMinParts = (m) => { m = Math.round(m || 0); if (m < 60) return [String(m), '분']; return [String(Math.floor(m / 60)) + ':' + pad(m % 60), '시간']; };
   const kpi = (label, [v, unit]) => h('div', { class: 'kpi' }, h('span', null, label), h('b', null, v, h('small', null, unit)));
   function latestBy(arr) { if (!arr.length) return []; const sorted = arr.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (a.order || 0) - (b.order || 0)); const top = sorted[0].date; return sorted.filter(x => x.date === top); }
 
   /* ================= BOOKS (교재창고) ================= */
+  /* 공부관 과목 찾기: id가 같거나 이름이 같은 과목 */
+  const hallSubjIds = (hid) => { const H = HALLS[hid]; return new Set([H.subj, ...subjects().filter(x => x.name === H.sname).map(x => x.id)]); };
+  const hallMats = (hid) => { const ids = hallSubjIds(hid); return S.materials.filter(m => ids.has(m.subject)); };
+  function hallBooks(hid) {
+    const H = HALLS[hid], ids = hallSubjIds(hid);
+    const q = S.bookQuery.trim().toLowerCase();
+    const mats = hallMats(hid).filter(m => !q || `${m.title} ${m.book} ${m.chapter} ${m.kind}`.toLowerCase().includes(q));
+    const search = h('input', { type: 'search', id: 'book-q', placeholder: '교재 이름, 챕터로 찾기', value: S.bookQuery, oninput: (e) => { S.bookQuery = e.target.value; queueRender(); }, style: 'max-width:320px' });
+    const up = S.canEdit && S.assets ? h('button', { class: 'btn', type: 'button', onclick: () => { const p = $('#up-panel'); p.hidden = !p.hidden; const sel = $('#up-subj'); if (sel && [...sel.options].some(o => ids.has(o.value))) sel.value = [...sel.options].find(o => ids.has(o.value)).value; } }, icon('i-plus'), '직접 올리기') : null;
+    const body = h('div', { class: 'stack', style: 'gap:22px' });
+    if (needDb()) body.append(needDb());
+    else if (!mats.length) body.append(h('section', { class: 'panel' }, empty(q ? '찾는 교재가 없어요' : `아직 ${H.sname} 교재가 없어요`, q ? '다른 이름으로 찾아보세요.' : `교재창고 폴더의 「${H.sname}」 폴더에 파일을 넣으면 매일 밤 자동으로 올라와요.`, null, '📚')));
+    else {
+      const books = {};
+      mats.forEach(m => { const b = m.book || '기타 자료'; (books[b] = books[b] || []).push(m); });
+      Object.keys(books).sort().forEach(bk => {
+        const items = books[bk].sort((a, b) => (a.chapter || '').localeCompare(b.chapter || '', 'ko', { numeric: true }) || (a.title || '').localeCompare(b.title || '', 'en', { numeric: true }));
+        const book = h('section', { class: 'panel book', style: subjVars(H.color) }, h('div', { class: 'book-head' }, h('h3', null, bk), h('span', { class: 'meta' }, `${items.length}개 파일`)));
+        const list = h('div', { class: 'list' });
+        let lastCh = null;
+        items.forEach(m => {
+          if ((m.chapter || '') !== lastCh) { lastCh = m.chapter || ''; if (lastCh) list.append(h('div', { class: 'chapter-label' }, lastCh)); }
+          list.append(matRow(m));
+        });
+        book.append(list); body.append(book);
+      });
+    }
+    return [h('div', { class: 'row' }, search, h('span', { class: 'spacer' }), up), uploadPanel(), body];
+  }
+  const hallTodo = (hid) => HALLS[hid].tests.includes('word') ? tsTodo(S.gramtests) + tsTodo(S.wordtests) : 0;
+  function hallTests(hid) {
+    const H = HALLS[hid];
+    if (!H.tests.length) return [h('section', { class: 'panel' }, empty(`${H.sname} 시험은 아직 없어요`, '아빠가 시험지를 만들면 여기에 나와요. 틀린 문제는 오답노트에 모이고, 95% 이상이면 도토리 1개!', null, '📝'))];
+    const cats = TEST_CATS.filter(c => H.tests.includes(c[0]));
+    if (!cats.some(c => c[0] === WT.cat)) WT.cat = cats[0][0];
+    const tabs = h('div', { class: 'tc-tabs', role: 'tablist' }, cats.map(([k, l, e]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(WT.cat === k), class: 'tc-tab', onclick: () => { WT.cat = k; store.set('ain-test-cat', k); render(); } },
+      h('span', { 'aria-hidden': 'true' }, e), l, (k === 'grammar' ? tsTodo(S.gramtests) : k === 'word' ? tsTodo(S.wordtests) : 0) ? h('small', { title: '이번 주에 볼 시험' }, k === 'grammar' ? tsTodo(S.gramtests) : tsTodo(S.wordtests)) : null)));
+    const body = WT.cat === 'grammar' ? grammarSection() : WT.cat === 'word' ? wordSection()
+      : h('section', { class: 'panel' }, empty(WT.cat === 'reading' ? '독해 시험은 준비 중이에요' : '듣기 시험은 준비 중이에요', '아빠가 시험을 만들면 여기에 나와요.', null, WT.cat === 'reading' ? '📖' : '🎧'));
+    return [tabs, body];
+  }
+  const HALL_LEDE = { kor: '국어 교재와 시험을 모아 두는 곳이에요.', eng: '영어 교재와 문법·독해·듣기·단어 시험을 모아 두는 곳이에요.', math: '수학 교재와 시험을 모아 두는 곳이에요.' };
+  function hallView(hid) {
+    const tab = hallTab[hid] === 'tests' ? 'tests' : 'books';
+    const nMat = hallMats(hid).length, todo = hallTodo(hid);
+    const setTab = (k) => { hallTab[hid] = k; store.set('ain-hall-tab', hallTab); render(); };
+    const sub = h('div', { class: 'hall-tabs', role: 'tablist', 'aria-label': '하위 메뉴' },
+      h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'books'), onclick: () => setTab('books') }, h('span', { 'aria-hidden': 'true' }, '📚'), '교재창고', nMat ? h('small', null, nMat) : null),
+      h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'tests'), onclick: () => setTab('tests') }, h('span', { 'aria-hidden': 'true' }, '📝'), '시험창고', todo ? h('small', { title: '이번 주에 볼 시험' }, todo) : null));
+    const m = MENUS.find(x => x.id === hid);
+    return h('div', { class: 'page' }, pageHead('공부관', m.name, HALL_LEDE[hid]), sub, ...(tab === 'books' ? hallBooks(hid) : hallTests(hid)));
+  }
+  VIEWS.kor = () => hallView('kor');
+  VIEWS.eng = () => hallView('eng');
+  VIEWS.math = () => hallView('math');
+  function homeTestsPanel() {
+    const sp = tsSplit([...S.gramtests, ...S.wordtests]);
+    const items = sp.week.slice(0, 5);
+    return h('section', { class: 'panel' },
+      h('div', { class: 'panel-head' }, h('h2', null, '📝 이번 주 시험'), h('button', { class: 'btn sm ghost', type: 'button', onclick: () => go('eng', 'tests') }, '영어관 시험창고')),
+      items.length ? h('div', { class: 'list' }, items.map(x => h('button', { type: 'button', class: 'home-test', onclick: () => { WT.cat = x.items ? 'word' : 'grammar'; if (x.items) { WT.type = x.type; store.set('ain-wt-type', x.type); WT.tab = 'tests'; } else GT.tab = 'tests'; store.set('ain-test-cat', WT.cat); go('eng', 'tests'); } },
+        h('span', { class: 'tag' }, x.items ? (x.type === 'toefl' ? 'TOEFL' : 'VOCA') : '문법'), h('b', null, x.title)))).concat(sp.week.length > 5 ? [h('p', { class: 'meta' }, `외 ${sp.week.length - 5}개`)] : [])
+        : empty(sp.weekDone ? '이번 주 시험을 모두 봤어요!' : '이번 주에 볼 시험이 없어요', sp.weekDone ? '잘했어요 🎉' : '아빠가 시험지를 올리면 여기에 나와요.', null, sp.weekDone ? '🎉' : '📝'));
+  }
   VIEWS.books = () => {
     const subs = subjects();
     const q = S.bookQuery.trim().toLowerCase();
@@ -2821,7 +2893,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
         praise,
         h('ol', { class: 'wt-rlist' }, rows),
         h('div', { class: 'row', style: 'justify-content:center' },
-          res.answers.some(a => a.ok === 'wrong') ? h('button', { class: 'btn primary', type: 'button', onclick: () => { close(); WT.cat = 'word'; WT.type = res.type; WT.tab = 'notes'; go('wordtest'); } }, '📒 오답노트 보기') : null,
+          res.answers.some(a => a.ok === 'wrong') ? h('button', { class: 'btn primary', type: 'button', onclick: () => { close(); WT.cat = 'word'; WT.type = res.type; WT.tab = 'notes'; go('eng', 'tests'); } }, '📒 오답노트 보기') : null,
           h('button', { class: 'btn', type: 'button', onclick: close }, '닫기'))));
     };
     draw();
@@ -3035,7 +3107,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
           h('div', null, h('b', null, `${res.total}문제 중 ${res.correct}개 맞았어요`), h('div', { class: 'meta' }, [fmtDate(res.finishedAt), `걸린 시간 ${Math.floor(res.durationSec / 60)}분 ${res.durationSec % 60}초`, res.by && res.by !== 'ain' ? (WHO[res.by] || res.by) + '가 풀었어요' : null, res.check ? `확인 필요 ${res.check}개` : null, res.answers.some(a => a.hint) ? `💡 힌트 ${res.answers.filter(a => a.hint).length}번` : null].filter(Boolean).join(' · ')))),
         praise, h('ol', { class: 'wt-rlist' }, rows),
         h('div', { class: 'row', style: 'justify-content:center' },
-          res.answers.some(a => a.ok === 'wrong') ? h('button', { class: 'btn primary', type: 'button', onclick: () => { close(); WT.cat = 'grammar'; GT.tab = 'notes'; go('wordtest'); } }, '📒 오답노트 보기') : null,
+          res.answers.some(a => a.ok === 'wrong') ? h('button', { class: 'btn primary', type: 'button', onclick: () => { close(); WT.cat = 'grammar'; GT.tab = 'notes'; go('eng', 'tests'); } }, '📒 오답노트 보기') : null,
           h('button', { class: 'btn', type: 'button', onclick: close }, '닫기'))));
     };
     draw();
@@ -3471,6 +3543,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
   $('#side-date').textContent = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
   let start = (location.hash || '').slice(1);
   if (!MENUS.some(m => m.id === start)) start = store.get('ain-view', 'home');
+  if (LEGACY_VIEWS[start]) { const [v, sub] = LEGACY_VIEWS[start]; if (HALLS[v] && sub) { hallTab[v] = sub; store.set('ain-hall-tab', hallTab); } start = v; }
   S.view = MENUS.some(m => m.id === start) ? start : 'home';
   render();
 
@@ -3480,7 +3553,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
     S.db = db; S.assets = assets; S.downloads = downloads;
     try { S.canEdit = !!(user && await user.canEdit()); } catch (e) { S.canEdit = false; }
     if (!db) { render(); return; }
-    const COLS = ['subjects', 'materials', 'backgrounds', 'vocabsets', 'stories', 'broadcasts', 'articles', 'bookpicks', 'mybooks', 'home', 'homeitems', 'homechat', 'homegreet', 'playlists', 'homework', 'logs', 'words', 'wordtests', 'gramtests', 'testresults', 'wrongnotes'];
+    const COLS = ['subjects', 'materials', 'backgrounds', 'vocabsets', 'stories', 'bookpicks', 'mybooks', 'home', 'homeitems', 'homechat', 'homegreet', 'homework', 'logs', 'words', 'wordtests', 'gramtests', 'testresults', 'wrongnotes'];
     COLS.forEach(c => db.collection(c).onSnapshot(snap => { S[c] = snap.docs.map(d => ({ ...d.data(), id: d.id })); queueRender(); }, () => {}));
     render();
   })();
