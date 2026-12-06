@@ -1877,27 +1877,48 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
       DICTS.map(d => h('a', { class: 'btn sm', href: d.url(encodeURIComponent(q)), target: '_blank', rel: 'noopener' }, d.name)));
     box.replaceChildren(h('div', { class: 'row', style: 'align-items:center' }, h('h2', { style: 'margin:0' }, '‘', h('span', { lang: 'en' }, q), '’ 찾은 결과'), h('span', { class: 'spacer' }), tabs), body, foot);
   }
+  /* 아인이 계정으로 찾은 영어 단어·숙어는 나의 단어장에 자동 저장 (이미 있으면 찾은 횟수만 올림) */
+  const dictSaving = new Set();
+  async function dictAutoSave(q) {
+    const me = window.AIN && AIN.member;
+    if (!S.db || me !== 'ain') return;
+    if (/[가-힣]/.test(q) || !/[a-z]/i.test(q) || q.length > 60) return;
+    const key = q.toLowerCase().replace(/\s+/g, ' ');
+    if (dictSaving.has(key)) return;
+    dictSaving.add(key);
+    const now = Date.now(), old = S.words.find(w => String(w.word || '').toLowerCase().replace(/\s+/g, ' ') === key);
+    try {
+      if (old) await S.db.collection('words').doc(old.id).set({ ...stripId(old), lastAt: now, count: (old.count || 1) + 1 });
+      else { await S.db.collection('words').add({ word: q.replace(/\s+/g, ' '), memo: '', createdAt: now, lastAt: now, count: 1, auto: true, by: 'ain' }); toast(`"${q}" 나의 단어장에 저장했어요`); }
+    } catch (e) {} finally { dictSaving.delete(key); }
+  }
   function dictSearch(q) {
     q = String(q || '').trim(); if (!q) { toast('찾을 단어를 입력하세요'); return; }
     DQ.q = q; if (DQ.input) DQ.input.value = q; store.set('ain-dict-q', q); dictShow();
     if (DQ.resultBox) DQ.resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    dictAutoSave(q);
   }
   function dictWords() {
     const panel = DQ.wordsPanel; if (!panel) return;
     const memo = h('input', { type: 'text', id: 'w-memo', placeholder: '뜻이나 메모 (선택)' });
     const saveWord = async () => {
       const w = (DQ.input.value || '').trim(); if (!w) { toast('먼저 단어를 입력하세요'); return; }
-      try { await S.db.collection('words').add({ word: w, memo: memo.value.trim(), createdAt: Date.now() }); memo.value = ''; toast(`"${w}" 단어장에 저장했어요`); } catch (e) { toast('저장하지 못했어요'); }
+      const old = S.words.find(x => String(x.word || '').toLowerCase().replace(/\s+/g, ' ') === w.toLowerCase().replace(/\s+/g, ' '));
+      try {
+        if (old) await S.db.collection('words').doc(old.id).set({ ...stripId(old), memo: memo.value.trim() || old.memo || '', lastAt: Date.now() });
+        else await S.db.collection('words').add({ word: w, memo: memo.value.trim(), createdAt: Date.now(), lastAt: Date.now(), count: 1 });
+        memo.value = ''; toast(old ? `"${w}" 메모를 저장했어요` : `"${w}" 단어장에 저장했어요`);
+      } catch (e) { toast('저장하지 못했어요'); }
     };
-    const words = S.words.slice().sort((a, b) => b.createdAt - a.createdAt);
+    const words = S.words.slice().sort((a, b) => (b.lastAt || b.createdAt) - (a.lastAt || a.createdAt));
     panel.replaceChildren(
       h('div', { class: 'panel-head' }, h('h2', null, '나의 단어장'), h('span', { class: 'meta' }, `${words.length}개`)),
-      S.db ? h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:180px' }, memo), h('button', { class: 'btn dark', type: 'button', onclick: saveWord }, icon('i-plus'), '찾은 단어 저장')) : null,
+      S.db ? h('div', { class: 'row' }, h('div', { style: 'flex:1;min-width:180px' }, memo), h('button', { class: 'btn dark', type: 'button', onclick: saveWord }, icon('i-plus'), '메모와 함께 저장')) : null,
       needDb() || (words.length ? h('div', { class: 'list' }, words.map(w => h('div', { class: 'word' },
-        h('div', { style: 'min-width:0' }, h('b', null, w.word), h('small', null, [w.memo, fmtDate(w.createdAt)].filter(Boolean).join(' · '))),
+        h('div', { style: 'min-width:0' }, h('b', null, w.word), h('small', null, [w.memo, w.count > 1 ? `${w.count}번 찾음` : '', fmtDate(w.lastAt || w.createdAt)].filter(Boolean).join(' · '))),
         h('div', { class: 'row', style: 'gap:4px' }, h('button', { class: 'btn sm', type: 'button', onclick: () => dictSearch(w.word) }, '다시 찾기'),
           h('button', { class: 'btn sm ghost', type: 'button', onclick: () => S.db.collection('words').doc(w.id).delete().catch(() => toast('지우지 못했어요')) }, '지우기')))))
-        : empty('아직 저장한 단어가 없어요', '단어를 찾은 뒤 "찾은 단어 저장"을 누르세요.')));
+        : empty('아직 저장한 단어가 없어요', '영어 단어를 찾으면 여기에 저절로 모여요.')));
   }
   let dictWordsSig = '';
   VIEWS.dict = () => {
@@ -1907,11 +1928,11 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
       DQ.resultBox = h('section', { class: 'panel dict-result', hidden: true });
       DQ.wordsPanel = h('section', { class: 'panel' });
       DQ.root = h('div', { class: 'page' },
-        pageHead('도구', '영어사전', '단어를 입력하고 찾기를 누르면 바로 아래에 네이버 영어사전 결과가 나와요. 영영 풀이와 발음도 볼 수 있어요.'),
+        pageHead('도구', '영어사전', '단어를 입력하고 찾기를 누르면 바로 아래에 네이버 영어사전 결과가 나와요. 찾은 영어 단어는 나의 단어장에 저절로 모여요.'),
         h('section', { class: 'panel' }, form), DQ.resultBox, DQ.wordsPanel);
       dictShow();
     }
-    const sig = S.words.map(w => w.id + (w.memo || '')).join('|') + (S.db ? 1 : 0);
+    const sig = S.words.map(w => w.id + (w.memo || '') + (w.count || '') + (w.lastAt || '')).join('|') + (S.db ? 1 : 0);
     if (sig !== dictWordsSig || !DQ.wordsPanel.childNodes.length) { dictWordsSig = sig; dictWords(); }
     return DQ.root;
   };
