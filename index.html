@@ -215,6 +215,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 
 /* Dictionary */
 .dict-box { display: flex; gap: 8px; }
+.dict-lede { margin: 0; }
 .dict-result { gap: 12px; scroll-margin-top: 72px; }
 .dict-tabs button { padding: 7px 12px; }
 .dict-frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
@@ -738,6 +739,9 @@ input.wt-in { font-size: 18px; min-height: 48px; padding: 10px 12px; width: 100%
 .gt-gap { display: inline-block; width: 4.2em; border-bottom: 1.5px solid currentColor; margin: 0 4px; vertical-align: -2px; }
 /* 시험창고 탭 + 문법 시험 */
 .hall-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; background: var(--sunken); border-radius: 18px; padding: 5px; }
+.hall-tabs.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hall-tabs.three button { font-size: 15px; gap: 5px; padding: 12px 4px; white-space: nowrap; }
+@media (max-width: 440px) { .hall-tabs.three button > span[aria-hidden] { display: none; } .hall-tabs.three button small { padding: 0 6px; } }
 .hall-tabs button { border: 0; background: none; border-radius: 14px; padding: 12px 8px; display: flex; gap: 8px; align-items: center; justify-content: center; font: inherit; font-size: 16px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .hall-tabs button small { font-family: var(--f-num); font-size: 11.5px; background: var(--surface); border-radius: 999px; padding: 0 8px; }
 .hall-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
@@ -1190,7 +1194,6 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
     { id: 'homework', name: '용선생 한마디', icon: 'i-pen', group: 2, emo: '✏️', b: 'var(--rose-soft)' },
     { id: 'shelf', name: '양식창고', icon: 'i-shelf', group: 2, emo: '📖', b: 'var(--rose-soft)' },
     { id: 'steps', name: '아인이의 발자취', icon: 'i-steps', group: 2, emo: '👣', b: 'var(--sun-soft)' },
-    { id: 'dict', name: '영어사전', icon: 'i-dict', group: 2, emo: '🔤', b: 'var(--accent-soft)' },
     { id: 'timer', name: '타이머', icon: 'i-timer', group: 2, emo: '⏳', b: 'var(--accent-soft)' }
   ];
   const GROUPS = ['', '공부관', '메뉴'];
@@ -1198,10 +1201,10 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
   /* 공부관: 과목별로 교재창고·시험창고를 둔다. subject = 교재(materials)의 과목 id, 과목 이름으로도 찾음 */
   const HALLS = {
     kor: { subj: 'korean', sname: '국어', color: 'kor', tests: [] },
-    eng: { subj: 'english', sname: '영어', color: 'eng', tests: ['grammar', 'reading', 'listening', 'word'] },
+    eng: { subj: 'english', sname: '영어', color: 'eng', tests: ['grammar', 'reading', 'listening', 'word'], dict: true },
     math: { subj: 'math', sname: '수학', color: 'math', tests: [] }
   };
-  const LEGACY_VIEWS = { books: ['eng', 'books'], wordtest: ['eng', 'tests'], cast: ['home'], news: ['home'], rest: ['home'] };
+  const LEGACY_VIEWS = { dict: ['eng', 'dict'], books: ['eng', 'books'], wordtest: ['eng', 'tests'], cast: ['home'], news: ['home'], rest: ['home'] };
   const hallTab = store.get('ain-hall-tab', {});
 
   /* ---------- state ---------- */
@@ -1341,9 +1344,9 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
     return wrap;
   }
   /* 바로가기: 정해 둔 순서 + 새로 생긴 메뉴는 빠짐없이 자동으로 덧붙임 */
-  const QUICK_ORDER = ['kor', 'eng', 'math', 'homework', 'shelf', 'steps', 'dict', 'timer', 'minihome'];
+  const QUICK_ORDER = ['kor', 'eng', 'math', 'homework', 'shelf', 'steps', 'timer', 'minihome'];
   const QUICK_MENUS = () => [...QUICK_ORDER.map(id => MENUS.find(x => x.id === id)).filter(Boolean), ...MENUS.filter(m => m.id !== 'home' && !QUICK_ORDER.includes(m.id))];
-  const QUICK_DESC = { kor: '국어 교재·시험', eng: '영어 교재·시험', math: '수학 교재·시험', homework: '아빠가 낸 숙제', steps: '공부 달력과 통계', timer: '공부 시간 재기', cast: '매일 EBS 수학 강의', news: '비문학 읽을거리', dict: '단어·숙어 찾기', shelf: '이번 주 추천 책장', minihome: '가족 미니홈피', rest: '쉬는 시간 음악' };
+  const QUICK_DESC = { kor: '국어 교재·시험', eng: '영어 교재·시험·사전', math: '수학 교재·시험', homework: '아빠가 낸 숙제', steps: '공부 달력과 통계', timer: '공부 시간 재기', cast: '매일 EBS 수학 강의', news: '비문학 읽을거리', dict: '단어·숙어 찾기', shelf: '이번 주 추천 책장', minihome: '가족 미니홈피', rest: '쉬는 시간 음악' };
   const fmtMinParts = (m) => { m = Math.round(m || 0); if (m < 60) return [String(m), '분']; return [String(Math.floor(m / 60)) + ':' + pad(m % 60), '시간']; };
   const kpi = (label, [v, unit]) => h('div', { class: 'kpi' }, h('span', null, label), h('b', null, v, h('small', null, unit)));
   function latestBy(arr) { if (!arr.length) return []; const sorted = arr.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (a.order || 0) - (b.order || 0)); const top = sorted[0].date; return sorted.filter(x => x.date === top); }
@@ -1390,15 +1393,26 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
       : h('section', { class: 'panel' }, empty(WT.cat === 'reading' ? '독해 시험은 준비 중이에요' : '듣기 시험은 준비 중이에요', '아빠가 시험을 만들면 여기에 나와요.', null, WT.cat === 'reading' ? '📖' : '🎧'));
     return [tabs, body];
   }
-  const HALL_LEDE = { kor: '국어 교재와 시험을 모아 두는 곳이에요.', eng: '영어 교재와 문법·독해·듣기·단어 시험을 모아 두는 곳이에요.', math: '수학 교재와 시험을 모아 두는 곳이에요.' };
+  const HALL_LEDE = { kor: '국어 교재와 시험을 모아 두는 곳이에요.', eng: '영어 교재, 문법·독해·듣기·단어 시험, 영어사전을 모아 두는 곳이에요.', math: '수학 교재와 시험을 모아 두는 곳이에요.' };
+  const HALL_PAGES = {};
   function hallView(hid) {
-    const tab = hallTab[hid] === 'tests' ? 'tests' : 'books';
+    const H = HALLS[hid];
+    const tab = hallTab[hid] === 'tests' ? 'tests' : hallTab[hid] === 'dict' && H.dict ? 'dict' : 'books';
     const nMat = hallMats(hid).length, todo = hallTodo(hid);
     const setTab = (k) => { hallTab[hid] = k; store.set('ain-hall-tab', hallTab); render(); };
     const sub = h('div', { class: 'hall-tabs', role: 'tablist', 'aria-label': '하위 메뉴' },
       h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'books'), onclick: () => setTab('books') }, h('span', { 'aria-hidden': 'true' }, '📚'), '교재창고', nMat ? h('small', null, nMat) : null),
-      h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'tests'), onclick: () => setTab('tests') }, h('span', { 'aria-hidden': 'true' }, '📝'), '시험창고', todo ? h('small', { title: '이번 주에 볼 시험' }, todo) : null));
+      h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'tests'), onclick: () => setTab('tests') }, h('span', { 'aria-hidden': 'true' }, '📝'), '시험창고', todo ? h('small', { title: '이번 주에 볼 시험' }, todo) : null),
+      H.dict ? h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'dict'), onclick: () => setTab('dict') }, h('span', { 'aria-hidden': 'true' }, '🔤'), '영어사전') : null);
+    if (H.dict) sub.classList.add('three');
     const m = MENUS.find(x => x.id === hid);
+    if (tab === 'dict') { // 사전 화면은 같은 노드를 계속 써서 결과 창이 새로 고침되지 않게
+      const P = HALL_PAGES[hid] || (HALL_PAGES[hid] = { slot: h('div'), page: null });
+      const parts = dictParts();
+      if (!P.page) P.page = h('div', { class: 'page' }, pageHead('공부관', m.name, HALL_LEDE[hid]), P.slot, ...parts);
+      P.slot.replaceChildren(sub);
+      return P.page;
+    }
     return h('div', { class: 'page' }, pageHead('공부관', m.name, HALL_LEDE[hid]), sub, ...(tab === 'books' ? hallBooks(hid) : hallTests(hid)));
   }
   VIEWS.kor = () => hallView('kor');
@@ -1921,21 +1935,20 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
         : empty('아직 저장한 단어가 없어요', '영어 단어를 찾으면 여기에 저절로 모여요.')));
   }
   let dictWordsSig = '';
-  VIEWS.dict = () => {
+  function dictParts() {
     if (!DQ.root) {
       DQ.input = h('input', { type: 'search', id: 'dict-q', placeholder: '영어 단어나 숙어, 한국어도 가능', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', value: store.get('ain-dict-q', '') });
       const form = h('form', { class: 'dict-box', onsubmit: (e) => { e.preventDefault(); DQ.input.blur(); dictSearch(DQ.input.value); } }, DQ.input, h('button', { class: 'btn primary lg', type: 'submit' }, icon('i-search'), '찾기'));
       DQ.resultBox = h('section', { class: 'panel dict-result', hidden: true });
       DQ.wordsPanel = h('section', { class: 'panel' });
-      DQ.root = h('div', { class: 'page' },
-        pageHead('도구', '영어사전', '단어를 입력하고 찾기를 누르면 바로 아래에 네이버 영어사전 결과가 나와요. 찾은 영어 단어는 나의 단어장에 저절로 모여요.'),
-        h('section', { class: 'panel' }, form), DQ.resultBox, DQ.wordsPanel);
+      DQ.root = [h('p', { class: 'meta dict-lede' }, '단어를 입력하고 찾기를 누르면 바로 아래에 네이버 영어사전 결과가 나와요. 찾은 영어 단어는 나의 단어장에 저절로 모여요.'),
+        h('section', { class: 'panel' }, form), DQ.resultBox, DQ.wordsPanel];
       dictShow();
     }
     const sig = S.words.map(w => w.id + (w.memo || '') + (w.count || '') + (w.lastAt || '')).join('|') + (S.db ? 1 : 0);
     if (sig !== dictWordsSig || !DQ.wordsPanel.childNodes.length) { dictWordsSig = sig; dictWords(); }
     return DQ.root;
-  };
+  }
 
   /* ================= SHELF (양식창고 · 주간 큐레이션 북카페) ================= */
   const BC_COLORS = [['#2F5D50', '#F4EEDC'], ['#7A2E3A', '#F7E9E4'], ['#24395E', '#EEF1F8'], ['#C9973B', '#2B2110'], ['#B4583E', '#FBEDE5'], ['#7E9A82', '#1E2B22'], ['#5B3F6E', '#F1E9F6'], ['#E9DFC8', '#3A2E1C'], ['#3F6F8F', '#EEF5FA'], ['#8C6A43', '#FBF3E7']];
