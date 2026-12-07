@@ -1255,7 +1255,8 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
     const keepFocus = document.activeElement && document.activeElement.id && v.contains(document.activeElement) ? document.activeElement.id : null;
     const sel = keepFocus && document.activeElement.selectionStart;
     if (S.view !== 'minihome' && typeof bgmStop === 'function' && BGM.id) bgmStop();
-    const nv = VIEWS[S.view]();
+    let nv;
+    try { nv = VIEWS[S.view](); } catch (e) { console.error(e); nv = h('div', { class: 'page' }, empty('이 화면을 그리다가 문제가 생겼어요', '잠시 뒤 다시 열어 보거나 아빠에게 알려 주세요.', null, '🛠️')); }
     if (!(v.childNodes.length === 1 && v.firstChild === nv)) v.replaceChildren(nv);
     if (keepFocus) { const el = document.getElementById(keepFocus); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
   }
@@ -1424,7 +1425,7 @@ textarea.gt-in { min-height: 72px; resize: vertical; }
     return h('section', { class: 'panel' },
       h('div', { class: 'panel-head' }, h('h2', null, '📝 이번 주 시험'), h('button', { class: 'btn sm ghost', type: 'button', onclick: () => go('eng', 'tests') }, '영어관 시험창고')),
       items.length ? h('div', { class: 'list' }, items.map(x => h('button', { type: 'button', class: 'home-test', onclick: () => { WT.cat = x.items ? 'word' : 'grammar'; if (x.items) { WT.type = x.type; store.set('ain-wt-type', x.type); WT.tab = 'tests'; } else GT.tab = 'tests'; store.set('ain-test-cat', WT.cat); go('eng', 'tests'); } },
-        h('span', { class: 'tag' }, x.items ? (x.type === 'toefl' ? 'TOEFL' : 'VOCA') : '문법'), h('b', null, x.title)))).concat(sp.week.length > 5 ? [h('p', { class: 'meta' }, `외 ${sp.week.length - 5}개`)] : [])
+        h('span', { class: 'tag' }, x.items ? (x.type === 'toefl' ? 'TOEFL' : 'VOCA') : '문법'), h('b', null, x.title))).concat(sp.week.length > 5 ? [h('p', { class: 'meta' }, `외 ${sp.week.length - 5}개`)] : []))
         : empty(sp.weekDone ? '이번 주 시험을 모두 봤어요!' : '이번 주에 볼 시험이 없어요', sp.weekDone ? '잘했어요 🎉' : '아빠가 시험지를 올리면 여기에 나와요.', null, sp.weekDone ? '🎉' : '📝'));
   }
   VIEWS.books = () => {
